@@ -1,0 +1,9 @@
+{
+  "info": {"name": "CPMS", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "item": [
+    {"name": "Health", "request": {"method": "GET", "url": "{{baseUrl}}/healthz"}},
+    {"name": "Create User", "request": {"method": "POST", "url": "{{baseUrl}}/api/users/", "body": {"mode": "raw", "raw": "{\n  \"email\": \"alice@example.com\", \"role\": \"author\"\n}"}}},
+    {"name": "Create Policy", "request": {"method": "POST", "url": "{{baseUrl}}/api/policies/", "body": {"mode": "raw", "raw": "{\n  \"title\": \"SOP-001\", \"classification\": \"confidential\", \"content\": \"# SOP\"\n}"}}}
+  ],
+  "variable": [{"key": "baseUrl", "value": "http://localhost:8000"}]
+}

@@ -1,0 +1,29 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: cpms
+      POSTGRES_PASSWORD: cpms
+      POSTGRES_DB: cpms
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://cpms:cpms@postgres:5432/cpms
+      LOCAL_SIGNING_SECRET: dev-secret
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+volumes:
+  pgdata:

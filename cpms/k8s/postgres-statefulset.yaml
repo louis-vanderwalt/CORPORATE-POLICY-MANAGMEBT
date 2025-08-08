@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cpms-postgres
+spec:
+  serviceName: cpms-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cpms-postgres
+  template:
+    metadata:
+      labels:
+        app: cpms-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15
+        env:
+        - name: POSTGRES_USER
+          value: cpms
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: cpms-secrets
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_DB
+          value: cpms
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 20Gi

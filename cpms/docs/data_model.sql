@@ -1,0 +1,6 @@
+-- See Alembic migration for canonical DDL. Key indexes:
+-- policies(title), policies(lifecycle_state), policies(review_date)
+-- versions(policy_id, version_number)
+-- audit_logs(action), audit_logs(timestamp)
+-- compliance_mappings(policy_id, control_id)
+-- Trigger: audit_logs_no_update prevents UPDATE/DELETE (append-only)
