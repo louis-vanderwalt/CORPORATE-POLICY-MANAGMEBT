@@ -11,6 +11,12 @@ from ..services.audit import write_audit
 router = APIRouter()
 
 
+@router.get("/", response_model=list[PolicyOut])
+async def list_policies(db: AsyncSession = Depends(get_db)):
+    res = await db.execute(select(models.Policy))
+    return res.scalars().all()
+
+
 @router.post("/", response_model=PolicyOut)
 async def create_policy(payload: PolicyCreate, db: AsyncSession = Depends(get_db), current_user_id: int = 1):
     policy = models.Policy(
@@ -63,12 +69,13 @@ async def transition_policy(policy_id: int, target_state: str, justification: st
     policy = res.scalar_one_or_none()
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
-    if not state_machine.can_transition(policy.lifecycle_state, target_state):
-        raise HTTPException(status_code=400, detail=f"Invalid transition {policy.lifecycle_state} -> {target_state}")
+    current = policy.lifecycle_state
+    if not state_machine.can_transition(current, target_state):
+        raise HTTPException(status_code=400, detail=f"Invalid transition {current} -> {target_state}")
     policy.lifecycle_state = target_state
     await db.commit()
     await db.refresh(policy)
-    await write_audit(db, current_user_id, "policy.transition", str(policy_id), {"from": policy.lifecycle_state, "to": target_state, "justification": justification})
+    await write_audit(db, current_user_id, "policy.transition", str(policy_id), {"from": current, "to": target_state, "justification": justification})
     return policy
 
 
@@ -78,12 +85,12 @@ async def new_version(policy_id: int, change_summary: str | None = None, db: Asy
     policy = res.scalar_one_or_none()
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
-    # bump version minor
+    # bump version patch
     parts = policy.version.split(".")
-    if len(parts) == 3:
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
         parts[2] = str(int(parts[2]) + 1)
     else:
-        parts = ["1", "0", "0"]
+        parts = ["1", "0", "1"]
     policy.version = ".".join(parts)
     kms = KeyManager()
     sig = kms.sign_text(policy.content)

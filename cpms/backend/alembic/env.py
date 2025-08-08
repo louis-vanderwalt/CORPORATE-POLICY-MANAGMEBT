@@ -1,9 +1,8 @@
 from logging.config import fileConfig
-from sqlalchemy import pool
-from sqlalchemy import engine_from_config
 from alembic import context
 import os
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy import pool
+from sqlalchemy.engine import create_engine
 from app.models import Base
 
 # this is the Alembic Config object, which provides
@@ -18,10 +17,11 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://cpms:cpms@postgres:5432/cpms")
+SYNC_URL = DATABASE_URL.replace("+asyncpg", "")
 
 
 def run_migrations_offline() -> None:
-    url = DATABASE_URL
+    url = SYNC_URL
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -34,15 +34,12 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connectable = create_async_engine(DATABASE_URL)
+    connectable = create_engine(SYNC_URL, poolclass=pool.NullPool)
 
-    async def do_run_migrations(connection):
-        await connection.run_sync(lambda conn: context.configure(connection=conn, target_metadata=target_metadata))
-        await connection.run_sync(lambda conn: context.begin_transaction())
-        await connection.run_sync(lambda conn: context.run_migrations())
-
-    import asyncio
-    asyncio.run(do_run_migrations(connectable.connect()))
+    with connectable.connect() as connection:
+        context.configure(connection=connection, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
 
 
 if context.is_offline_mode():

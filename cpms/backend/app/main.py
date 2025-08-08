@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .db import init_db
 from .routers import policies, workflows, approvals, training, audit, evidence, compliance, jurisdictions, users
+from .services.workflow_engine import register_default_templates
 
 app = FastAPI(title="CPMS", version="0.1.0")
 
@@ -26,6 +27,7 @@ app.include_router(jurisdictions.router, prefix="/api/jurisdictions", tags=["jur
 
 @app.on_event("startup")
 async def on_startup() -> None:
+    register_default_templates()
     await init_db()
 
 

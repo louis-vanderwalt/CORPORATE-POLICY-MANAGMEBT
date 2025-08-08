@@ -1,6 +1,6 @@
 from datetime import datetime
-from typing import Optional, List, Any
-from pydantic import BaseModel, Field
+from typing import Optional, List
+from pydantic import BaseModel, Field, constr
 
 
 class UserCreate(BaseModel):
@@ -27,7 +27,7 @@ class PolicyCreate(BaseModel):
     title: str
     short_title: Optional[str]
     scope: Optional[str]
-    classification: str = Field(pattern=r"^(public|confidential|regulatory)$")
+    classification: constr(regex=r"^(public|confidential|regulatory)$") = "confidential"
     tags: Optional[List[str]] = None
     jurisdiction_list: Optional[List[str]] = None
     related_docs: Optional[List[str]] = None
