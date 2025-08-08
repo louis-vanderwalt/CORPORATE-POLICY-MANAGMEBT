@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpms-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cpms-frontend
+  template:
+    metadata:
+      labels:
+        app: cpms-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: ghcr.io/example/cpms-frontend:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cpms-frontend
+spec:
+  selector:
+    app: cpms-frontend
+  ports:
+  - port: 80
+    targetPort: 80

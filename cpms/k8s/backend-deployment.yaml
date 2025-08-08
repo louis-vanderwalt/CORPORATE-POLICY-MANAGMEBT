@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpms-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cpms-backend
+  template:
+    metadata:
+      labels:
+        app: cpms-backend
+    spec:
+      containers:
+      - name: backend
+        image: ghcr.io/example/cpms-backend:latest
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: cpms-secrets
+              key: DATABASE_URL
+        ports:
+        - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cpms-backend
+spec:
+  selector:
+    app: cpms-backend
+  ports:
+  - port: 80
+    targetPort: 8000
